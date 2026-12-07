@@ -25,6 +25,8 @@ import { weekProgress, suppAdherence } from '../lib/daily.js'
 import { buildSummary, statsOf, attentionOf, attentionScore } from '../lib/member-summary.js'
 import { daysLeft, levelOf, colorOf, coachText, extendMonths, cleanMembership } from '../lib/membership.js'
 import SupplementsEditor from '../components/SupplementsEditor.jsx'
+import { buildPtDeskExport, ptDeskText } from '../lib/ptdesk-export.js'
+import { copyText } from '../lib/clipboard.js'
 import { totalsOf, kcalOf } from '../lib/nutrition.js'
 
 const toast = m => useUI.getState().toast(m)
@@ -50,6 +52,17 @@ export function CoachPanel() {
       .catch(e => setError((e.data?.error || e.message || 'Liste yüklenemedi')))
   }
   useEffect(load, [])
+  const [ptBusy, setPtBusy] = useState(false)
+  const toPtDesk = async () => {
+    setPtBusy(true)
+    try {
+      const r = await api('/api/coach/ptdesk')
+      const text = ptDeskText(buildPtDeskExport({ ...r, today: todayISO() }))
+      toast(await copyText(text) ? `${r.members.length} üye kopyalandı. PT Desk → Pano → "Uygulamadan güncelle" kutusuna yapıştır.` : 'Kopyalanamadı, tekrar dene.')
+    } catch (e) {
+      toast(e.data?.error || e.message || 'PT Desk verisi hazırlanamadı')
+    } finally { setPtBusy(false) }
+  }
 
   const today = todayISO()
   const rows = (members || []).map(m => {
@@ -86,6 +99,7 @@ export function CoachPanel() {
       <Button size="sm" variant="primary" icon="download" onClick={() => migrationSheet({ members, onDone: load })}>Tracker'dan geçiş</Button>
       <Button size="sm" variant="tinted" icon="download" onClick={() => everyoneTransferSheet({ members, onDone: load })}>Sadece programlar</Button>
       <Button size="sm" icon="cloud" onClick={() => backupSheet({ members })}>Yedekler</Button>
+      <Button size="sm" variant="tinted" icon="clipboard" disabled={ptBusy} onClick={toPtDesk}>{ptBusy ? 'Hazırlanıyor…' : "PT Desk'e aktar"}</Button>
     </div>}
     {members && <>
       <h4 className="sec">{needs.length ? `Dikkat gerekenler (${needs.length})` : 'Dikkat gerekenler'}</h4>

@@ -852,6 +852,16 @@ export async function firebaseApi(path, init = {}) {
       const w = all.find(x => x._warnings)
       return { members: all.filter(x => !x._warnings), warnings: w ? w._warnings : [] }
     }
+    case 'GET /api/coach/ptdesk': {
+      // PT Desk's board (lib/ptdesk-export.js): the member list plus each one's sent reviews and goal.
+      const a = await asCoach()
+      const json = v => { try { return v?.stringValue ? JSON.parse(v.stringValue) : null } catch { return null } }
+      const [all, plans, notes] = await Promise.all([coachMembers(a), listDocs(a, 'coachplan', ['reviews']), listDocs(a, 'coachnotes', ['goal']).catch(() => [])])
+      const reviews = {}, goals = {}
+      for (const d of plans) reviews[d.id] = json(d.fields.reviews) || []
+      for (const d of notes) goals[d.id] = d.fields.goal?.stringValue || ''
+      return { members: all.filter(x => !x._warnings), reviews, goals }
+    }
     case 'GET /api/coach/member': {
       const uid = new URLSearchParams(path.split('?')[1] || '').get('uid')
       if (!uid) throw err(400, 'uid required')

@@ -257,6 +257,15 @@ Tracker'ın `userdata/{uid}` belgesine **hiç yazılmaz**. Sadece `displayName` 
 Yazmalar Firestore ön koşuluyla (`currentDocument.updateTime`) yapılır. İki cihaz aynı anda yazarsa
 biri 409 alır ve openGym'in kendi birleştirme mantığı devreye girer.
 
+## PT Desk'e aktarım
+
+Koç panelinde **PT Desk'e aktar** (`lib/ptdesk-export.js`, uç `GET /api/coach/ptdesk`): PT Desk Firestore'a erişemediği için
+koç tek bir metin bloğu kopyalar (`=== PTDESK-SYNC v1 ===` … `=== /PTDESK-SYNC ===`, içinde JSON) ve PT Desk'in Pano
+sekmesindeki "Uygulamadan güncelle" kutusuna yapıştırır. Üye başına: uid, ad, e-posta, uygulamayı açtı mı, hedef
+(`coachnotes.goal`), program var mı, üyelik tarihleri ve kalan gün, son gönderilen değerlendirme (`coachplan.reviews`),
+son antrenman/kayıt, haftalık antrenman/hedef, "Dikkat gerekenler" metinleri. Koç notu, raporlar ve beslenme detayı
+**gönderilmez**. Yeni Firestore kuralı gerekmez (koç zaten okuyor).
+
 ## Firestore kuralı (Console → Firestore → Rules, mevcut kurallara EKLE)
 
 ```
