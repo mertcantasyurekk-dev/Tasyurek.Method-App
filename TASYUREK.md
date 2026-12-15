@@ -315,3 +315,16 @@ cd frontend && npm ci && npx vitest run src/lib/firebase-api.test.js
 ## Bilinen
 
 - `src/store/useStore.media.test.jsx` içindeki bir test upstream'de de ara ara düşüyor (flaky), bizimle ilgisi yok.
+
+## Haftalık check-in (Pazartesi anketi)
+
+Koçlu üyeye her Pazartesi, uygulamayı ilk açışında geçen haftası (Pzt–Paz) hakkında kısa bir anket açılır
+(`lib/checkin.js`, `components/Checkin.jsx`). Sorular yeni uygulamadaki haftalık check-in'le aynı: haftan nasıl geçti (1–10),
+enerji, uyku kalitesi, açlık, antrenman performansı, beslenmeye uyma zorluğu, stres (1–5), ağrı/sakatlık (varsa nerede, nasıl),
+koça not (isteğe bağlı). Fotoğraf yok.
+- "Sonra" ile geçilebilir; Pazartesi–Çarşamba her açılışta tekrar sorar, Ana sayfada kart durur. Gönderilince durur;
+  Çarşambadan sonra o haftanınki kaçırılmış sayılır. Gönderilen check-in aynı pencerede düzeltilip tekrar gönderilebilir.
+- Üyenin kendi verisinde saklanır (`ogstate` → `state.checkins['YYYY-AA-GG' (Pazartesi)]`), yeni koleksiyon ya da kural yok.
+  Senkron çakışmasında hafta hafta birleşir (gönderilmiş olan, yoksa son düzenlenen kazanır). Son 52 hafta tutulur.
+- Koç: üye detayında **Haftalık check-in** kartı — ağrı ve not öne çıkar, cevaplar bir önceki check-in'le kıyaslı
+  (yeşil iyi yönde), oklarla eski haftalar; bu haftanınki gelmediyse "henüz gönderilmedi" / "gönderilmedi".

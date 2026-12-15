@@ -28,6 +28,8 @@ import SupplementsEditor from '../components/SupplementsEditor.jsx'
 import { buildPtDeskExport, ptDeskText } from '../lib/ptdesk-export.js'
 import { copyText } from '../lib/clipboard.js'
 import { totalsOf, kcalOf } from '../lib/nutrition.js'
+import { SCALES, historyOf, statusOf, changeOf, weekOf } from '../lib/checkin.js'   // weekly check-in
+import '../components/checkin.css'
 
 const toast = m => useUI.getState().toast(m)
 const clone = o => JSON.parse(JSON.stringify(o))
@@ -198,6 +200,8 @@ export function CoachMember() {
 
     <MembershipSection uid={uid} name={info.name} m={m} onSaved={load} />
 
+    <CheckinSection st={st} />
+
     <CoachWeekly uid={uid} info={info} m={m} onChanged={load} />
 
     <Section title="Program" footer={m.plan ? `Son güncelleme: ${(m.plan.updatedAt ? fmtDate(m.plan.updatedAt.slice(0, 10), true) : '—')}` : 'Bu üyeye henüz program atamadın. Üye şu an kendi aktardığı rutinleri görüyor.'}>
@@ -350,6 +354,50 @@ function TargetsSheet({ uid, name, initial, fromTracker, onSaved, close }) {
   </>
 }
 export const targetsSheet = props => useUI.getState().openSheet(close => <TargetsSheet {...props} close={close} />)
+
+/* ------------------------------------------------------------------ weekly check-in ------------- */
+// The member's Monday survey about the week that ended (lib/checkin.js): this week's against the
+// one before, pain and the note first. Read from the member's state; nothing written.
+
+const ckRange = due => { const w = weekOf(due); return `${fmtDate(w.from)} – ${fmtDate(w.to)}` }
+
+function CheckinSection({ st }) {
+  const [shown, setShown] = useState(0)          // which check-in, 0 = the newest
+  const list = historyOf(st)
+  const now = statusOf(st, todayISO())
+  const head = now.status === 'sent' ? null
+    : now.status === 'open' ? `Bu haftanın check-in'i (${ckRange(now.due)}) henüz gönderilmedi; üye Çarşambaya kadar gönderebilir.`
+      : `Bu haftanın check-in'i (${ckRange(now.due)}) gönderilmedi.`
+  if (!list.length) return <Section title="Haftalık check-in" footer="Üye her Pazartesi uygulamayı açınca geçen haftası hakkında kısa bir anket doldurur.">
+    <Row title={head || 'Henüz check-in yok'} />
+  </Section>
+  const cur = list[shown], prev = list[shown + 1] || null
+  const a = cur.answers, p = prev?.answers || {}
+  return <Section title="Haftalık check-in" footer={`${list.length} check-in. Fark: bir önceki check-in'e göre; yeşil iyi yönde.`}>
+    <div style={{ padding: '10px 14px 12px' }}>
+      {head && shown === 0 && <div className="small muted" style={{ marginBottom: 10 }}>{head}</div>}
+      <div className="row between" style={{ marginBottom: 6 }}>
+        <button className="iconbtn" aria-label="Önceki check-in" disabled={!prev} onClick={() => setShown(i => i + 1)}><Icon name="chevronLeft" /></button>
+        <div style={{ textAlign: 'center' }}><b>{ckRange(cur.due)}</b><div className="small muted">Gönderildi: {fmtDate(cur.submittedAt.slice(0, 10), true)}</div></div>
+        <button className="iconbtn" aria-label="Sonraki check-in" disabled={shown === 0} onClick={() => setShown(i => i - 1)} style={{ transform: 'scaleX(-1)' }}><Icon name="chevronLeft" /></button>
+      </div>
+      {a.pain === 'Var' && <div className="wci-flag pain small"><b>Ağrı / sakatlık:</b> {a.painNote || '—'}</div>}
+      {a.note && <div className="wci-flag note small"><b>Notu:</b> {a.note}</div>}
+      <table className="wci-tbl small" style={{ marginTop: 10 }}>
+        <thead><tr className="muted"><th style={{ fontWeight: 500 }} /><th style={{ fontWeight: 500 }}>Cevap</th><th style={{ fontWeight: 500 }}>Önceki</th><th style={{ fontWeight: 500 }}>Fark</th></tr></thead>
+        <tbody>{SCALES.map(q => { const c = changeOf(q, a[q.id], p[q.id])
+          return <tr key={q.id}>
+            <td>{q.label}<span className="dim"> /{q.max}</span></td>
+            <td><b>{a[q.id] ?? '—'}</b></td>
+            <td className="muted">{p[q.id] ?? '—'}</td>
+            <td className={c?.tone || ''}>{c ? (c.d > 0 ? '+' : c.d < 0 ? '−' : '±') + Math.abs(c.d) : '—'}</td>
+          </tr> })}
+          <tr><td>Ağrı / sakatlık</td><td><b>{a.pain || '—'}</b></td><td className="muted">{p.pain || '—'}</td><td /></tr>
+        </tbody>
+      </table>
+    </div>
+  </Section>
+}
 
 /* ------------------------------------------------------------------ measurements ---------------- */
 

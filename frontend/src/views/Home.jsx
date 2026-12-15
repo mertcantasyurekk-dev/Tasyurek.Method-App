@@ -8,6 +8,7 @@ import { useCoached } from '../lib/coached.js'   // Taşyürek
 import { FIREBASE } from '../lib/firebase-api.js'
 import NutritionCard from '../components/NutritionCard.jsx'
 import CoachMessageCard from '../components/CoachMessages.jsx'
+import CheckinCard, { maybeAskCheckin } from '../components/Checkin.jsx'   // Taşyürek: weekly check-in
 import { maybeAutoBackup } from '../components/Backup.jsx'
 import MeasurementsCard from '../components/MeasurementsCard.jsx'
 import { DailyMessageCard, WeekCard, SupplementsCard } from '../components/DailyCards.jsx'
@@ -33,6 +34,14 @@ export default function Home() {
   // Taşyürek: the first time in, the old tracker's history comes over by itself.
   useEffect(() => { if (FIREBASE && user) autoImportFromTracker() }, [user?.id])
   useEffect(() => { if (FIREBASE && user && !user.admin) applyPendingRestore() }, [user?.id])   // Taşyürek: a restore the coach left
+  // Taşyürek: on Monday to Wednesday, a check-in not sent yet opens by itself once per start —
+  // a moment after the first sync, so one sent from another device is known by then.
+  const ready = useStore(s => s.ready)
+  useEffect(() => {
+    if (!FIREBASE || !coached || !ready) return
+    const tm = setTimeout(maybeAskCheckin, 1500)
+    return () => clearTimeout(tm)
+  }, [coached, ready])
   const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
@@ -134,6 +143,7 @@ export default function Home() {
     {FIREBASE && coached && <MembershipCard />}
 
     {/* Taşyürek: the coach's latest weekly message. */}
+    {FIREBASE && coached && <CheckinCard />}
     {FIREBASE && <CoachMessageCard />}
 
     {/* Taşyürek: the message of the day, from the member's own numbers. */}

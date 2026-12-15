@@ -1,0 +1,22 @@
+/* Taşyürek Method: weekly check-in (components/Checkin.jsx) and its coach card (views/CoachPanel.jsx). */
+.wci h3{margin:4px 0 8px}
+.wci-head{margin-bottom:2px}
+.wci-q{margin:16px 0 0;outline:none}
+.wci-lbl{font-weight:600;margin-bottom:8px}
+.wci-scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.wci-pt{min-height:42px;border-radius:10px;border:1.5px solid var(--sep-op);background:var(--surface-2);color:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.wci-pt.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.wci-ends{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+.wci-err{color:var(--red);margin-top:5px}
+.wci-note{background:var(--acc-soft);color:var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.wci .wci-q:last-of-type{margin-bottom:18px}
+.wci textarea{width:100%}
+.wci-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.wci-tbl th,.wci-tbl td{padding:6px 0 6px 12px;text-align:end;white-space:nowrap}
+.wci-tbl th:first-child,.wci-tbl td:first-child{text-align:start;padding-inline-start:0;white-space:normal}
+.wci-tbl tbody tr{border-top:1px solid var(--sep-op)}
+.wci-tbl .good{color:var(--green)}
+.wci-tbl .bad{color:var(--red)}
+.wci-flag{border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.45;white-space:pre-wrap}
+.wci-flag.pain{background:color-mix(in srgb,var(--red) 13%,transparent)}
+.wci-flag.note{background:var(--acc-soft)}

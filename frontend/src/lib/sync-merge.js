@@ -68,6 +68,7 @@ import { beatsWeight } from './exercises.js'
 import { bestWeightForEntry } from './history.js'
 import { mergeNutrition } from './nutrition-core.js'   // Taşyürek: the daily nutrition log
 import { mergeMeasurements } from './measurements.js'   // Taşyürek: body measurements
+import { mergeCheckins } from './checkin.js'   // Taşyürek: weekly check-in
 import { mergeCardio, mergeSupps, mergeDayNotes } from './daily.js'   // Taşyürek: cardio log, supplements, day notes
 import { convertStateUnit, convertBodyWeight } from './units.js'
 
@@ -391,6 +392,7 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   out.bodyweight = mergeBodyweight(n.bodyweight, o.bodyweight).map(clone)
   if (n.nutrition || o.nutrition) out.nutrition = mergeNutrition(n.nutrition, o.nutrition)
   if (n.measurements || o.measurements) out.measurements = mergeMeasurements(n.measurements, o.measurements)
+  if (n.checkins || o.checkins) out.checkins = mergeCheckins(n.checkins, o.checkins)   // Taşyürek
   if (n.cardio || o.cardio) out.cardio = mergeCardio(n.cardio, o.cardio)
   if (n.supps || o.supps) out.supps = mergeSupps(n.supps, o.supps)
   if (n.dayNotes || o.dayNotes) out.dayNotes = mergeDayNotes(n.dayNotes, o.dayNotes)
