@@ -328,3 +328,14 @@ koça not (isteğe bağlı). Fotoğraf yok.
   Senkron çakışmasında hafta hafta birleşir (gönderilmiş olan, yoksa son düzenlenen kazanır). Son 52 hafta tutulur.
 - Koç: üye detayında **Haftalık check-in** kartı — ağrı ve not öne çıkar, cevaplar bir önceki check-in'le kıyaslı
   (yeşil iyi yönde), oklarla eski haftalar; bu haftanınki gelmediyse "henüz gönderilmedi" / "gönderilmedi".
+
+## Aylık check-in (Jotform "Aylık Check-in" uygulama içinde)
+
+Koçlu üyeye ayın **son 3 günü ve sonraki ayın ilk 3 günü** biten ay hakkında anket (`lib/monthly-checkin.js`,
+`components/MonthlyCheckin.jsx`). Sorular Jotform formundakiyle aynı (ad sorusu yok, hesaptan belli): hizmet, kaç aydır,
+bu ayki ilerleme memnuniyeti (1–10), beş alanda memnuniyet (1–5), bu ay en çok zorlayan (çoklu; "Zorlanmadım" tek başına,
+"Diğer" seçilince kısa açıklama), tavsiye olasılığı (0–10), neyi farklı yapmamı isterdin (isteğe bağlı).
+- Haftalıkla aynı davranış: açılışta kendiliğinden açılır (aynı açılışta haftalık bekliyorsa önce o), "Sonra" ile geçilir, Ana sayfada kart.
+  Hizmet ve süre bir önceki aydaki cevapla dolu gelir.
+- `ogstate` → `state.monthlyCheckins['YYYY-AA']`; senkronda ay ay birleşir; son 24 ay tutulur.
+- Koç: üye detayında **Aylık check-in** kartı (ilerleme ve tavsiye puanı, istek notu, zorlayanlar, memnuniyet tablosu bir önceki ayla kıyaslı).

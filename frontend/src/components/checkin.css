@@ -20,3 +20,13 @@
 .wci-flag{border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.45;white-space:pre-wrap}
 .wci-flag.pain{background:color-mix(in srgb,var(--red) 13%,transparent)}
 .wci-flag.note{background:var(--acc-soft)}
+/* monthly check-in (components/MonthlyCheckin.jsx) */
+.wci-list{display:flex;flex-wrap:wrap;gap:6px}
+.wci-opt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:10px;border:1.5px solid var(--sep-op);background:var(--surface-2);color:inherit;font-size:15px;cursor:pointer;text-align:start}
+.wci-opt svg{width:17px;height:17px}
+.wci-opt.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:600}
+.wci-row+.wci-row{margin-top:12px}
+.wci-big{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 6px}
+.wci-big b{font-size:26px;font-variant-numeric:tabular-nums}
+.wci-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wci-chips span{padding:3px 10px;border-radius:99px;background:var(--surface-2);font-size:13px}

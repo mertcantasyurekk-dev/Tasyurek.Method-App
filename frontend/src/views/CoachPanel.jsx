@@ -30,6 +30,7 @@ import { copyText } from '../lib/clipboard.js'
 import { totalsOf, kcalOf } from '../lib/nutrition.js'
 import { SCALES, historyOf, statusOf, changeOf, weekOf } from '../lib/checkin.js'   // weekly check-in
 import '../components/checkin.css'
+import { SATISFACTION, PROGRESS, NPS, OTHER, historyOf as monthlyHistory, monthlyStatus, monthName } from '../lib/monthly-checkin.js'   // monthly check-in
 
 const toast = m => useUI.getState().toast(m)
 const clone = o => JSON.parse(JSON.stringify(o))
@@ -201,6 +202,8 @@ export function CoachMember() {
     <MembershipSection uid={uid} name={info.name} m={m} onSaved={load} />
 
     <CheckinSection st={st} />
+
+    <MonthlySection st={st} />
 
     <CoachWeekly uid={uid} info={info} m={m} onChanged={load} />
 
@@ -394,6 +397,51 @@ function CheckinSection({ st }) {
           </tr> })}
           <tr><td>Ağrı / sakatlık</td><td><b>{a.pain || '—'}</b></td><td className="muted">{p.pain || '—'}</td><td /></tr>
         </tbody>
+      </table>
+    </div>
+  </Section>
+}
+
+/* ------------------------------------------------------------------ monthly check-in ------------ */
+// The Jotform "Aylık Check-in" answered in the app (lib/monthly-checkin.js), against the month before.
+
+const dSign = d => (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d)
+
+function MonthlySection({ st }) {
+  const [shown, setShown] = useState(0)
+  const list = monthlyHistory(st)
+  const now = monthlyStatus(st, todayISO())
+  const head = now?.status === 'open' ? `${monthName(now.month)} check-in'i henüz gönderilmedi; üye ayın 3'üne kadar gönderebilir.` : null
+  if (!list.length) return <Section title="Aylık check-in" footer="Üye ayın son üç günü ile sonraki ayın ilk üç gününde, biten ayı ve koçluğu değerlendiren kısa bir anket doldurur (Jotform'daki Aylık Check-in).">
+    <Row title={head || 'Henüz aylık check-in yok'} />
+  </Section>
+  const cur = list[shown], prev = list[shown + 1] || null
+  const a = cur.answers, p = prev?.answers || {}
+  const diff = (x, y) => (Number.isInteger(x) && Number.isInteger(y) ? x - y : null)
+  const big = (label, q, v, pv) => { const d = diff(v, pv)
+    return <div><div className="small muted">{label}</div><b>{v ?? '—'}</b><span className="dim">/{q.max}</span>
+      {d != null && <span className={'small ' + (d > 0 ? 'good' : d < 0 ? 'bad' : '')} style={{ marginInlineStart: 6, color: d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : undefined }}>{dSign(d)}</span>}</div> }
+  return <Section title="Aylık check-in" footer={`${list.length} aylık check-in. Fark: bir önceki aya göre.`}>
+    <div style={{ padding: '10px 14px 12px' }}>
+      {head && shown === 0 && <div className="small muted" style={{ marginBottom: 10 }}>{head}</div>}
+      <div className="row between" style={{ marginBottom: 6 }}>
+        <button className="iconbtn" aria-label="Önceki ay" disabled={!prev} onClick={() => setShown(i => i + 1)}><Icon name="chevronLeft" /></button>
+        <div style={{ textAlign: 'center' }}><b>{monthName(cur.month)}</b><div className="small muted">{a.service || '—'} · {a.tenure || '—'}</div></div>
+        <button className="iconbtn" aria-label="Sonraki ay" disabled={shown === 0} onClick={() => setShown(i => i - 1)} style={{ transform: 'scaleX(-1)' }}><Icon name="chevronLeft" /></button>
+      </div>
+      <div className="wci-big">{big('İlerleme memnuniyeti', PROGRESS, a.progress, p.progress)}{big('Tavsiye', NPS, a.nps, p.nps)}</div>
+      {a.wish && <div className="wci-flag note small"><b>Farklı yapmamı istediği:</b> {a.wish}</div>}
+      <div className="small muted" style={{ marginTop: 10 }}>Bu ay zorlayan</div>
+      <div className="wci-chips">{(a.challenges || []).map(c => <span key={c}>{c === OTHER && a.challengeOther ? `Diğer: ${a.challengeOther}` : c}</span>)}</div>
+      <table className="wci-tbl small" style={{ marginTop: 10 }}>
+        <thead><tr className="muted"><th style={{ fontWeight: 500 }}>Memnuniyet</th><th style={{ fontWeight: 500 }}>Cevap</th><th style={{ fontWeight: 500 }}>Önceki</th><th style={{ fontWeight: 500 }}>Fark</th></tr></thead>
+        <tbody>{SATISFACTION.rows.map(r => { const v = a.sat?.[r.id], pv = p.sat?.[r.id], d = diff(v, pv)
+          return <tr key={r.id}>
+            <td>{r.label}<span className="dim"> /5</span></td>
+            <td><b>{v ?? '—'}</b></td>
+            <td className="muted">{pv ?? '—'}</td>
+            <td className={d > 0 ? 'good' : d < 0 ? 'bad' : ''}>{d == null ? '—' : dSign(d)}</td>
+          </tr> })}</tbody>
       </table>
     </div>
   </Section>

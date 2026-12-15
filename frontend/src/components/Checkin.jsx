@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { fmtDate, todayISO } from '../lib/format.js'
+import { openMonthly } from '../lib/monthly-checkin.js'
+import { monthlySheet } from './MonthlyCheckin.jsx'
 import { SCALES, PAIN, PAIN_NOTE, NOTE, openCheckin, checkinOf, weekOf, surveyErrors, saveCheckin } from '../lib/checkin.js'
 import Icon from './Icon.jsx'
 import { Button, TextArea } from './ui.jsx'
@@ -13,7 +15,7 @@ import './checkin.css'
 const ui = () => useUI.getState()
 const range = due => { const w = weekOf(due); return `${fmtDate(w.from, true)} – ${fmtDate(w.to, true)}` }
 
-function Scale({ q, value, error, onChange }) {
+export function Scale({ q, value, error, onChange }) {
   const n = q.max - q.min + 1
   return <div className="wci-q" id={'wci-' + q.id} tabIndex={-1}>
     <div className="wci-lbl">{q.label}</div>
@@ -90,7 +92,8 @@ function CheckinForm({ due, close }) {
 
 export const checkinSheet = due => ui().openSheet(close => <CheckinForm due={due} close={close} />)
 
-// Once per start of the app: an open check-in not sent yet opens by itself. "Sonra" closes it
+// Once per start of the app: an open check-in not sent yet opens by itself (the weekly one first,
+// else the monthly one). "Sonra" closes it
 // until the next start (the Home card stays).
 let asked = false
 export function maybeAskCheckin() {
@@ -99,7 +102,10 @@ export function maybeAskCheckin() {
   if (!st.ready || !st.user || st.user.admin) return
   const open = openCheckin(st.S, todayISO())
   asked = true
-  if (open) checkinSheet(open.due)
+  if (open) { checkinSheet(open.due); return }
+  // No weekly one waiting: the monthly one, if its window is open (components/MonthlyCheckin.jsx).
+  const month = openMonthly(st.S, todayISO())
+  if (month) monthlySheet(month.month)
 }
 export const _resetAsked = () => { asked = false }   // tests
 

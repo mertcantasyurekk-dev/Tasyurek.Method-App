@@ -9,6 +9,7 @@ import { FIREBASE } from '../lib/firebase-api.js'
 import NutritionCard from '../components/NutritionCard.jsx'
 import CoachMessageCard from '../components/CoachMessages.jsx'
 import CheckinCard, { maybeAskCheckin } from '../components/Checkin.jsx'   // Taşyürek: weekly check-in
+import MonthlyCheckinCard from '../components/MonthlyCheckin.jsx'   // Taşyürek: monthly check-in
 import { maybeAutoBackup } from '../components/Backup.jsx'
 import MeasurementsCard from '../components/MeasurementsCard.jsx'
 import { DailyMessageCard, WeekCard, SupplementsCard } from '../components/DailyCards.jsx'
@@ -144,6 +145,7 @@ export default function Home() {
 
     {/* Taşyürek: the coach's latest weekly message. */}
     {FIREBASE && coached && <CheckinCard />}
+    {FIREBASE && coached && <MonthlyCheckinCard />}
     {FIREBASE && <CoachMessageCard />}
 
     {/* Taşyürek: the message of the day, from the member's own numbers. */}
