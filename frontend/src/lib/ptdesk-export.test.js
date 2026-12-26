@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildPtDeskExport, lastReviewOf, ptDeskText, PTDESK_HEAD, PTDESK_TAIL } from './ptdesk-export.js'
+import { buildPtDeskExport, lastReviewOf, checkinsOf, CHECKINS_SENT, ptDeskText, PTDESK_HEAD, PTDESK_TAIL } from './ptdesk-export.js'
 
 const today = '2026-12-07'
 
@@ -43,7 +43,23 @@ describe('buildPtDeskExport', () => {
     expect(out.members[1].flags.map(f => f.text)).toContain('Yeni uygulamayı açmadı')
   })
 
-  it('leaves health notes and reports out', () => {
+  it('sends each member\'s weekly check-ins, and null when they were not read', () => {
+    const answers = { overall: 7, energy: 3, sleepQuality: 4, hunger: 2, performance: 4, adherence: 3, stress: 2, pain: 'Var', painNote: 'Sol diz', extra: 'x' }
+    const o = buildPtDeskExport({ members, today, checkins: { u1: { '2026-12-07': { answers, submittedAt: '2026-12-07T08:00:00.000Z', t: 1 }, '2026-11-30': { answers } } } })
+    const { extra, ...kept } = answers
+    expect(o.members[0].checkins).toEqual([{ due: '2026-12-07', at: '2026-12-07', answers: kept }])
+    expect(o.members[1].checkins).toBe(null)
+  })
+
+  it('sends only the newest check-ins', () => {
+    const c = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`2026-01-${String(i + 10)}`, { answers: { overall: 5 }, submittedAt: '2026-01-10T00:00:00Z' }]))
+    const l = checkinsOf(c)
+    expect(l).toHaveLength(CHECKINS_SENT)
+    expect(l[0].due).toBe('2026-01-24')
+    expect(checkinsOf(null)).toEqual([])
+  })
+
+  it('leaves the coach\'s notes and reports out', () => {
     expect(JSON.stringify(out)).not.toMatch(/note|report|nutrition/i)
   })
 

@@ -853,14 +853,23 @@ export async function firebaseApi(path, init = {}) {
       return { members: all.filter(x => !x._warnings), warnings: w ? w._warnings : [] }
     }
     case 'GET /api/coach/ptdesk': {
-      // PT Desk's board (lib/ptdesk-export.js): the member list plus each one's sent reviews and goal.
+      // PT Desk's board (lib/ptdesk-export.js): the member list plus each one's sent reviews, goal and
+      // weekly check-ins. Those live in the whole state, read here only because the coach pressed the button.
       const a = await asCoach()
       const json = v => { try { return v?.stringValue ? JSON.parse(v.stringValue) : null } catch { return null } }
-      const [all, plans, notes] = await Promise.all([coachMembers(a), listDocs(a, 'coachplan', ['reviews']), listDocs(a, 'coachnotes', ['goal']).catch(() => [])])
-      const reviews = {}, goals = {}
+      const [all, plans, notes, states] = await Promise.all([coachMembers(a), listDocs(a, 'coachplan', ['reviews']), listDocs(a, 'coachnotes', ['goal']).catch(() => []), listDocs(a, CFG.collection, ['state']).catch(() => null)])
+      const reviews = {}, goals = {}, checkins = {}
       for (const d of plans) reviews[d.id] = json(d.fields.reviews) || []
       for (const d of notes) goals[d.id] = d.fields.goal?.stringValue || ''
-      return { members: all.filter(x => !x._warnings), reviews, goals }
+      const members = all.filter(x => !x._warnings)
+      if (states) {
+        const st = new Map(states.map(d => [d.id, d.fields]))
+        for (const m of members) {
+          const f = st.get(m.uid), s = f ? parseState(f) : null
+          if (!f || s) checkins[m.uid] = s?.checkins || null   // an unreadable state stays out: unknown, not none
+        }
+      }
+      return { members, reviews, goals, checkins, checkinsRead: !!states }
     }
     case 'GET /api/coach/member': {
       const uid = new URLSearchParams(path.split('?')[1] || '').get('uid')

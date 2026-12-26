@@ -61,7 +61,7 @@ export function CoachPanel() {
     try {
       const r = await api('/api/coach/ptdesk')
       const text = ptDeskText(buildPtDeskExport({ ...r, today: todayISO() }))
-      toast(await copyText(text) ? `${r.members.length} üye kopyalandı. PT Desk → Pano → "Uygulamadan güncelle" kutusuna yapıştır.` : 'Kopyalanamadı, tekrar dene.')
+      toast(await copyText(text) ? `${r.members.length} üye kopyalandı. PT Desk → Pano → "Uygulamadan güncelle" kutusuna yapıştır.${r.checkinsRead ? '' : ' Check-in\'ler okunamadı; onlar için tekrar dene.'}` : 'Kopyalanamadı, tekrar dene.')
     } catch (e) {
       toast(e.data?.error || e.message || 'PT Desk verisi hazırlanamadı')
     } finally { setPtBusy(false) }
