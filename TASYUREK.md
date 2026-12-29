@@ -339,3 +339,16 @@ bu ayki ilerleme memnuniyeti (1–10), beş alanda memnuniyet (1–5), bu ay en 
   Hizmet ve süre bir önceki aydaki cevapla dolu gelir.
 - `ogstate` → `state.monthlyCheckins['YYYY-AA']`; senkronda ay ay birleşir; son 24 ay tutulur.
 - Koç: üye detayında **Aylık check-in** kartı (ilerleme ve tavsiye puanı, istek notu, zorlayanlar, memnuniyet tablosu bir önceki ayla kıyaslı).
+
+## Koç dashboard'u (ayrı sayfa, salt okunur)
+`frontend/public/koc-dashboard.html` → yayında `…/Tasyurek.Method-App/koc-dashboard.html`. Uygulamanın koduna bağlı değil,
+derlemeye olduğu gibi kopyalanır; uygulama ekranlarına link yok.
+- Koç e-postası ve şifresiyle girilir (Firebase Auth REST). `ogstate`, `coachplan`, `coachnotes`, `userdata` yalnız **okunur**; hiçbir yere yazılmaz.
+  Oturum anahtarı `tm-dash-auth` (uygulamanın `tt-og-auth`'una dokunmaz).
+- Yenileme: 2 dakikada bir (1/2/5 dk ya da elle) yalnız `rev` alanı okunur, değişen belge tam okunur; sekme arka plandayken durur;
+  429'da geri çekilir. Okuma sayacı yan menüde.
+- İçerik: hafta seçici ve koçluk haftası, grafik dönemi (4/12 hafta, 6 ay, tümü, özel tarih), gün gün kcal/makro, antrenman skoru
+  (set tamamlama %40 + tekrar aralığı %30 + ilerleme %30), RIR, kural uyarıları (seans → hareket), kıyas grafiği (kilo, makro, güç endeksi,
+  skor, uyku), check-in'ler, takviye uyumu. Yedek dosyasıyla da açılır.
+- Tema: kimlik paketi (`brand/tokens.json`, yeni uygulamanın reposu); hareket adları uygulamanın kataloğundan gömülü.
+- Yeni uygulamanın koç paneli gelince kaldırılır.
